@@ -851,17 +851,11 @@
                 </div>
             </div>
 
-            <div class="space-y-2 pt-1">
-                <a href="{{ route('login') }}" 
-                   class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#940C10] to-[#7A0A0D] hover:from-[#7A0A0D] hover:to-[#5E0709] text-white text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
-                    <span>Lanjut ke Login Bilik Suara &rarr;</span>
-                </a>
-
+            <div class="pt-1">
                 <button type="button" 
                         @click="closeSuccessModal()"
-                        class="w-full py-2.5 px-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-semibold transition-colors cursor-pointer">
-                    Selesai & Isi Mahasiswa Lain
+                        class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#940C10] to-[#7A0A0D] hover:from-[#7A0A0D] hover:to-[#5E0709] text-white text-xs font-bold transition-all shadow-md cursor-pointer">
+                    Selesai &amp; Isi Mahasiswa Lain
                 </button>
             </div>
         </div>

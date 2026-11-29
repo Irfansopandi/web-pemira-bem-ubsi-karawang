@@ -37,7 +37,12 @@
         },
         logoutNow() {
             sessionStorage.removeItem(this.storageKey);
-            document.getElementById('auto-logout-form').submit();
+            if (typeof showStudentLoader === 'function') {
+                showStudentLoader('Mengeluarkan Sesi...', 'Mengalihkan ke halaman login bilik suara.');
+            }
+            setTimeout(() => {
+                document.getElementById('auto-logout-form').submit();
+            }, 120);
         }
     }">
 
@@ -82,7 +87,7 @@
         <!-- Emergency / Immediate Action Buttons -->
         <div class="pt-1">
             <!-- Immediate Logout Button -->
-            <form id="auto-logout-form" action="{{ route('logout') }}" method="POST">
+            <form id="auto-logout-form" action="{{ route('logout') }}" method="POST" @submit="sessionStorage.removeItem(storageKey); if (typeof showStudentLoader === 'function') { showStudentLoader('Mengeluarkan Sesi...', 'Mengalihkan ke halaman login bilik suara.'); }">
                 @csrf
                 <button type="submit"
                     class="w-full flex items-center justify-center gap-2 py-3.5 sm:py-4 px-6 rounded-2xl text-white bg-gradient-to-r from-[#940C10] via-[#B51016] to-[#7A0A0D] hover:from-[#7A0A0D] hover:via-[#940C10] hover:to-[#B51016] text-sm sm:text-base font-bold shadow-xl shadow-red-950/40 hover:shadow-red-900/50 transition-all transform hover:-translate-y-0.5 active:scale-[0.99] cursor-pointer">

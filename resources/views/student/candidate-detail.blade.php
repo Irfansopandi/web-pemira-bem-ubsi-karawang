@@ -1,7 +1,7 @@
 @extends('layouts.app', ['title' => 'Detail Paslon 0' . $candidate->candidate_number, 'darkTheme' => true])
 
 @section('content')
-<div class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex-1 min-h-0 flex flex-col justify-center">
+<div id="detail-view-root" class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex-1 min-h-0 flex flex-col justify-center">
 
     <!-- Layout Detail Paslon (2 Kolom Fixed Viewport di Desktop) -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch lg:h-[calc(100vh-6rem)]">
@@ -13,15 +13,32 @@
             
             <!-- Bar Atas Kiri: Tombol Kembali ke Bilik Suara -->
             <div class="h-8 flex items-center shrink-0">
-                <a href="{{ route('student.voting') }}" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#1e0306]/90 hover:bg-[#2e0509] text-white text-xs sm:text-sm font-semibold border border-white/20 shadow-md transition-all hover:-translate-y-0.5 cursor-pointer">
+                <a href="{{ route('student.voting') }}" id="btn-back-to-voting" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#1e0306]/90 hover:bg-[#2e0509] text-white text-xs sm:text-sm font-semibold border border-white/20 shadow-md transition-all hover:-translate-y-0.5 cursor-pointer">
                     <span class="text-sm leading-none">&larr;</span>
                     <span>Kembali ke Bilik Suara</span>
                 </a>
             </div>
 
-            <!-- Card Foto Paslon Full -->
-            <div class="group relative w-full aspect-[3/4] sm:aspect-[4/5] lg:aspect-auto lg:flex-1 lg:min-h-0 rounded-3xl overflow-hidden border border-white/10 shadow-2xl shadow-black/80 bg-gradient-to-b from-[#52000D] via-[#7A0A0D] to-[#940C10] transition-all duration-300">
+            <!-- Card Foto Paslon Full dengan Skeleton Loading (onLoad / onError) -->
+            <div class="skeleton-photo-wrap group relative w-full aspect-[3/4] sm:aspect-[4/5] lg:aspect-auto lg:flex-1 lg:min-h-0 rounded-3xl overflow-hidden border border-white/10 shadow-2xl shadow-black/80 bg-gradient-to-b from-[#52000D] via-[#7A0A0D] to-[#940C10] transition-all duration-300">
                 
+                <!-- Shimmer Skeleton Placeholder -->
+                <div class="photo-skeleton-overlay absolute inset-0 bg-[#48040b] flex flex-col items-center justify-center transition-opacity duration-300 z-0">
+                    <div class="absolute inset-0 pemira-shimmer-dark"></div>
+                    <div class="relative z-10 flex flex-col items-center gap-3 opacity-40 -mt-12">
+                        <div class="w-24 h-24 rounded-full bg-white/15"></div>
+                        <div class="w-32 h-3 rounded-full bg-white/15"></div>
+                    </div>
+                </div>
+
+                <!-- Fallback jika foto & cadangan gagal dimuat -->
+                <div class="photo-fallback-box hidden absolute inset-0 bg-[#48040b] flex-col items-center justify-center text-white/40 -mt-10 z-0">
+                    <svg class="w-16 h-16 mb-2" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                    </svg>
+                    <span class="text-xs font-medium">Foto Paslon 0{{ $candidate->candidate_number }}</span>
+                </div>
+
                 <!-- Badge Nomor Paslon Ramping Horizontal di Pojok Kiri Atas -->
                 <div class="absolute top-3.5 left-3.5 z-20">
                     <div class="inline-flex items-center gap-1.5 px-3 py-1 sm:px-3.5 sm:py-1 rounded-xl bg-[#940c10]/95 border border-[#CE9501] shadow-lg shadow-black/50 backdrop-blur-xs">
@@ -32,9 +49,10 @@
 
                 <!-- Foto Paslon Lengkap (Full Card) -->
                 <img src="{{ $candidate->photo }}" 
-                     onerror="this.onerror=null;this.src='{{ asset('images/paslon-0' . $candidate->candidate_number . '.png') }}';"
+                     data-skeleton-img
+                     data-fallback="{{ asset('images/paslon-0' . $candidate->candidate_number . '.png') }}"
                      alt="Paslon 0{{ $candidate->candidate_number }}" 
-                     class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105">
+                     class="w-full h-full object-cover object-center opacity-0 transition-all duration-500 group-hover:scale-105">
 
                 <!-- Overlay Nama Calon Ketua & Wakil di Bagian Bawah Foto (Tanpa Background Putih) -->
                 <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/80 to-transparent p-4 sm:p-5 text-white pt-24 z-10">
@@ -321,28 +339,71 @@
                 }
             }).then((result) => {
                 if (result.isConfirmed) {
-                    Swal.fire({
-                        title: 'Mengirim Suara...',
-                        text: 'Mohon tunggu, surat suara digital sedang diproses secara aman.',
-                        allowOutsideClick: false,
-                        allowEscapeKey: false,
-                        showConfirmButton: false,
-                        background: '#ffffff',
-                        backdrop: 'rgba(15, 23, 42, 0.75)',
-                        customClass: {
-                            popup: 'rounded-3xl border border-slate-100 bg-white shadow-2xl p-6 text-slate-900',
-                            title: 'text-lg font-bold text-slate-900',
-                            htmlContainer: 'text-xs text-slate-600 mt-1'
-                        },
-                        didOpen: () => {
-                            Swal.showLoading();
-                        }
-                    });
-                    document.getElementById('voting-form').submit();
+                    if (typeof showStudentLoader === 'function') {
+                        showStudentLoader('Mengirim Suara...', 'Mohon tunggu, surat suara digital sedang diproses secara aman.');
+                    }
+                    setTimeout(() => {
+                        document.getElementById('voting-form').submit();
+                    }, 120);
                 }
             });
         }
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted) {
+                window.location.reload();
+            }
+        });
+
+        (function () {
+            if (typeof window.initStudentImageSkeletons === 'function') {
+                window.initStudentImageSkeletons();
+            }
+
+            const backBtn = document.getElementById('btn-back-to-voting');
+            const mainContent = document.getElementById('student-main-content');
+            const votingTemplate = document.getElementById('voting-page-skeleton-template');
+
+            if (backBtn && mainContent && votingTemplate) {
+                backBtn.addEventListener('click', function (e) {
+                    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+                    mainContent.innerHTML = votingTemplate.innerHTML;
+                    window.scrollTo({ top: 0, behavior: 'instant' });
+                });
+            }
+        })();
     </script>
+
+    <!-- Template Skeleton Halaman Voting (Muncul saat kembali ke Bilik Suara) -->
+    <template id="voting-page-skeleton-template">
+        <div class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 lg:py-9 flex-1 flex flex-col justify-start">
+            <div class="mb-6 sm:mb-8 space-y-3">
+                <div class="h-3.5 w-56 rounded-full pemira-shimmer-dark mx-auto sm:mx-0"></div>
+                <div class="h-8 w-72 rounded-xl pemira-shimmer-dark mx-auto sm:mx-0"></div>
+                <div class="h-4 w-full max-w-xl rounded-full pemira-shimmer-dark mx-auto sm:mx-0"></div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7 lg:gap-8 w-full">
+                @for($sk = 0; $sk < 3; $sk++)
+                    <div class="relative aspect-[3/4] sm:aspect-[4/5] rounded-3xl overflow-hidden border border-white/10 bg-[#3a0309] shadow-2xl shadow-black/80">
+                        <div class="absolute inset-0 pemira-shimmer-dark"></div>
+                        <div class="absolute top-3.5 left-3.5 h-7 w-24 rounded-xl bg-white/10"></div>
+                        <div class="absolute inset-x-0 bottom-0 p-4 space-y-3 bg-gradient-to-t from-black/85 to-transparent">
+                            <div class="grid grid-cols-2 gap-3 pt-2 border-t border-white/10">
+                                <div class="space-y-1.5 flex flex-col items-center">
+                                    <div class="h-3 w-20 rounded-full bg-white/15"></div>
+                                    <div class="h-2.5 w-16 rounded-full bg-[#CE9501]/30"></div>
+                                </div>
+                                <div class="space-y-1.5 flex flex-col items-center">
+                                    <div class="h-3 w-20 rounded-full bg-white/15"></div>
+                                    <div class="h-2.5 w-16 rounded-full bg-[#CE9501]/30"></div>
+                                </div>
+                            </div>
+                            <div class="h-3 w-36 rounded-full bg-white/10"></div>
+                        </div>
+                    </div>
+                @endfor
+            </div>
+        </div>
+    </template>
 
 </div>
 @endsection

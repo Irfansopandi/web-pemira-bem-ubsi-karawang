@@ -90,11 +90,62 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+        @keyframes pemiraShimmer {
+            0% {
+                background-position: 200% 0;
+            }
+            100% {
+                background-position: -200% 0;
+            }
+        }
+        .pemira-shimmer-dark {
+            background: linear-gradient(105deg, rgba(255, 255, 255, 0.04) 25%, rgba(206, 149, 1, 0.14) 50%, rgba(255, 255, 255, 0.04) 75%);
+            background-size: 200% 100%;
+            animation: pemiraShimmer 1.5s infinite linear;
+        }
+        .pemira-shimmer-light {
+            background: linear-gradient(105deg, #e2e8f0 25%, #f8fafc 50%, #e2e8f0 75%);
+            background-size: 200% 100%;
+            animation: pemiraShimmer 1.5s infinite linear;
+        }
     </style>
 
     @stack('styles')
 </head>
 <body class="min-h-screen {{ ($darkTheme ?? false) && !($allowScroll ?? false) ? 'lg:h-screen lg:overflow-hidden' : '' }} flex flex-col {{ $bodyClass ?? ($darkTheme ?? false ? 'bg-[#0c0103] text-white' : 'bg-[#FDFDFD] text-[#1A1A1A]') }} font-sans antialiased selection:bg-[#940c10] selection:text-white relative overflow-x-hidden overflow-y-auto">
+
+    <!-- ======================================================== -->
+    <!-- GLOBAL STUDENT LOADING SPINNER (DUAL GOLD ARCS + LOGO)   -->
+    <!-- ======================================================== -->
+    <div id="student-loading-spinner" class="fixed inset-0 z-[9998] pointer-events-none flex items-center justify-center opacity-0 bg-slate-950/60 backdrop-blur-xs transition-all duration-200">
+        <div id="student-loading-spinner-box" class="relative w-32 h-32 flex items-center justify-center scale-95 transition-transform duration-200">
+            <!-- Dua Lengkungan Emas Berputar Searah Jarum Jam -->
+            <svg class="absolute inset-0 w-full h-full animate-spin drop-shadow-[0_0_8px_rgba(250,204,21,0.4)]" style="animation-duration: 1.2s; animation-timing-function: linear;" viewBox="0 0 100 100" fill="none">
+                <defs>
+                    <linearGradient id="student-arc-gold-top" x1="15.53" y1="21.07" x2="81.82" y2="18.18" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#CE9501" stop-opacity="0" />
+                        <stop offset="45%" stop-color="#CE9501" stop-opacity="0.45" />
+                        <stop offset="80%" stop-color="#FDE68A" stop-opacity="0.95" />
+                        <stop offset="100%" stop-color="#FFFBEB" stop-opacity="1" />
+                    </linearGradient>
+                    <linearGradient id="student-arc-gold-bottom" x1="84.47" y1="78.93" x2="18.18" y2="81.82" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#CE9501" stop-opacity="0" />
+                        <stop offset="45%" stop-color="#CE9501" stop-opacity="0.45" />
+                        <stop offset="80%" stop-color="#FDE68A" stop-opacity="0.95" />
+                        <stop offset="100%" stop-color="#FFFBEB" stop-opacity="1" />
+                    </linearGradient>
+                </defs>
+                <!-- Lengkungan Atas -->
+                <path d="M 15.53 21.07 A 45 45 0 0 1 81.82 18.18" stroke="url(#student-arc-gold-top)" stroke-width="3.5" stroke-linecap="round" />
+                <!-- Lengkungan Bawah -->
+                <path d="M 84.47 78.93 A 45 45 0 0 1 18.18 81.82" stroke="url(#student-arc-gold-bottom)" stroke-width="3.5" stroke-linecap="round" />
+            </svg>
+            <!-- Logo BEM UBSI di Tengah (Diam / Tidak Berputar) -->
+            <img src="{{ asset('images/logo-bem-ubsi.png') }}"
+                 alt="Logo BEM UBSI"
+                 class="w-20 h-20 object-contain rounded-full drop-shadow-[0_4px_12px_rgba(0,0,0,0.6)] pointer-events-none select-none">
+        </div>
+    </div>
 
     @if($darkTheme ?? false)
     <!-- LUXURY AMBIENT BACKGROUND: DEEP MAROON GRADIENT + FLOWING LIGHT RIBBONS & DOTTED PARTICLE WAVE -->
@@ -287,7 +338,7 @@
     @endif
 
     <!-- Main Content Area -->
-    <main class="flex-1 min-h-0 flex flex-col {{ ($darkTheme ?? false) && !($allowScroll ?? false) ? 'lg:overflow-hidden justify-center' : '' }}">
+    <main id="student-main-content" class="flex-1 min-h-0 flex flex-col {{ ($darkTheme ?? false) && !($allowScroll ?? false) ? 'lg:overflow-hidden justify-center' : '' }}">
         @yield('content')
     </main>
 
@@ -326,6 +377,82 @@
                 window.lucide.createIcons();
             }
         });
+
+        window.initStudentImageSkeletons = function initStudentImageSkeletons(root) {
+            const scope = root || document;
+            const images = scope.querySelectorAll('img[data-skeleton-img]');
+
+            images.forEach(function (img) {
+                if (img.dataset.skeletonBound === '1') return;
+                img.dataset.skeletonBound = '1';
+
+                const wrap = img.closest('.skeleton-photo-wrap');
+                const overlay = wrap ? wrap.querySelector('.photo-skeleton-overlay') : null;
+                const fallbackBox = wrap ? wrap.querySelector('.photo-fallback-box') : null;
+
+                function revealImage() {
+                    img.classList.remove('opacity-0');
+                    img.classList.add('opacity-100');
+                    if (overlay) {
+                        overlay.classList.add('opacity-0', 'pointer-events-none');
+                        setTimeout(function () {
+                            if (overlay.classList.contains('opacity-0')) {
+                                overlay.classList.add('hidden');
+                            }
+                        }, 300);
+                    }
+                }
+
+                function handleError() {
+                    const fallbackSrc = img.getAttribute('data-fallback');
+                    if (!img.dataset.fallbackTried && fallbackSrc && img.src !== fallbackSrc) {
+                        img.dataset.fallbackTried = '1';
+                        img.src = fallbackSrc;
+                        return;
+                    }
+                    // Jika foto utama dan fallback sama-sama gagal dimuat
+                    img.classList.add('hidden');
+                    if (overlay) {
+                        overlay.classList.add('hidden');
+                    }
+                    if (fallbackBox) {
+                        fallbackBox.classList.remove('hidden');
+                        fallbackBox.classList.add('flex');
+                    }
+                }
+
+                img.addEventListener('load', revealImage);
+                img.addEventListener('error', handleError);
+
+                // Jika gambar sudah ada di cache browser, langsung tampilkan tanpa durasi buatan
+                if (img.complete) {
+                    if (img.naturalWidth > 0) {
+                        revealImage();
+                    } else {
+                        handleError();
+                    }
+                }
+            });
+        };
+
+        document.addEventListener('DOMContentLoaded', function () {
+            window.initStudentImageSkeletons();
+        });
+
+        window.showStudentLoader = function showStudentLoader(title, subtitle) {
+            const spinner = document.getElementById('student-loading-spinner');
+            const box = document.getElementById('student-loading-spinner-box');
+            const titleEl = document.getElementById('student-loader-title');
+            const subEl = document.getElementById('student-loader-subtitle');
+            if (titleEl && title) titleEl.textContent = title;
+            if (subEl && subtitle) subEl.textContent = subtitle;
+            if (spinner && box) {
+                spinner.classList.remove('opacity-0', 'pointer-events-none');
+                spinner.classList.add('opacity-100', 'pointer-events-auto');
+                box.classList.remove('scale-95');
+                box.classList.add('scale-100');
+            }
+        };
 
         // Dialog Konfirmasi Keluar / Logout Menggunakan SweetAlert2
         function confirmLogout(formOrId) {
@@ -369,26 +496,10 @@
                 }
             }).then((result) => {
                 if (result.isConfirmed) {
-                    Swal.fire({
-                        title: 'Mengeluarkan Sesi...',
-                        text: 'Mohon tunggu, sesi Anda sedang ditutup dengan aman.',
-                        allowOutsideClick: false,
-                        allowEscapeKey: false,
-                        showConfirmButton: false,
-                        background: '#ffffff',
-                        backdrop: 'rgba(15, 23, 42, 0.75)',
-                        customClass: {
-                            popup: 'rounded-3xl border border-slate-100 bg-white shadow-2xl p-6 text-slate-900',
-                            title: 'text-lg font-bold text-slate-900',
-                            htmlContainer: 'text-xs text-slate-600 mt-1'
-                        },
-                        didOpen: () => {
-                            Swal.showLoading();
-                        }
-                    });
+                    showStudentLoader('Mengeluarkan Sesi...', 'Mohon tunggu, sesi Anda sedang ditutup dengan aman.');
                     const form = typeof formOrId === 'string' ? document.getElementById(formOrId) : formOrId;
                     if (form) {
-                        form.submit();
+                        setTimeout(() => form.submit(), 120);
                     }
                 }
             });
