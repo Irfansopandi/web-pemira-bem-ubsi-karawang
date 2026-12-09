@@ -7,6 +7,7 @@ use App\Models\Student;
 use App\Models\VoterParticipation;
 use App\Services\ElectionService;
 use App\Services\GuestbookService;
+use App\Services\MathCaptchaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,9 +16,12 @@ use Illuminate\View\View;
 
 class LoginController extends Controller
 {
+    private const CAPTCHA_PREFIX = 'login_captcha';
+
     public function __construct(
         protected GuestbookService $guestbookService,
         protected ElectionService $electionService,
+        protected MathCaptchaService $mathCaptcha,
     ) {}
 
     /**
@@ -25,27 +29,7 @@ class LoginController extends Controller
      */
     private function generateMathCaptcha(): string
     {
-        $useAddition = (bool) random_int(0, 1);
-
-        if ($useAddition) {
-            $a = random_int(1, 9);
-            $b = random_int(1, 10 - $a);
-            $answer = $a + $b;
-            $question = "{$a} + {$b} = ?";
-        } else {
-            $a = random_int(2, 10);
-            $b = random_int(1, $a - 1);
-            $answer = $a - $b;
-            $question = "{$a} - {$b} = ?";
-        }
-
-        session([
-            'login_captcha_answer' => $answer,
-            'login_captcha_question' => $question,
-            'login_captcha_verified' => false,
-        ]);
-
-        return $question;
+        return $this->mathCaptcha->generate(self::CAPTCHA_PREFIX);
     }
 
     /**
@@ -53,31 +37,16 @@ class LoginController extends Controller
      */
     public function verifyCaptcha(Request $request): JsonResponse
     {
-        $answer = $request->input('answer');
-        $expected = session('login_captcha_answer');
+        $result = $this->mathCaptcha->verify(
+            self::CAPTCHA_PREFIX,
+            $request->input('answer'),
+            'Verifikasi berhasil! Silakan tekan Buka Bilik Suara.'
+        );
 
-        if ($expected === null) {
-            return response()->json([
-                'verified' => false,
-                'message' => 'Sesi verifikasi diperbarui. Silakan jawab soal baru.',
-                'question' => $this->generateMathCaptcha(),
-            ], 422);
-        }
-
-        if ($answer !== null && $answer !== '' && is_numeric($answer) && (int) $answer === (int) $expected) {
-            session(['login_captcha_verified' => true]);
-
-            return response()->json([
-                'verified' => true,
-                'message' => 'Verifikasi berhasil! Silakan tekan Buka Bilik Suara.',
-            ]);
-        }
-
-        return response()->json([
-            'verified' => false,
-            'message' => 'Jawaban kurang tepat. Silakan coba soal baru.',
-            'question' => $this->generateMathCaptcha(),
-        ], 422);
+        return response()->json(
+            collect($result)->except('status')->all(),
+            $result['status']
+        );
     }
 
     /**

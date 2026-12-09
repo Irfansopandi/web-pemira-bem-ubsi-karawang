@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use App\Services\AdminSessionLimiterService;
+use App\Services\MathCaptchaService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -13,9 +15,40 @@ use Illuminate\View\View;
 
 class LoginController extends Controller
 {
+    private const CAPTCHA_PREFIX = 'admin_login_captcha';
+
     public function __construct(
-        protected AdminSessionLimiterService $sessionLimiter
+        protected AdminSessionLimiterService $sessionLimiter,
+        protected MathCaptchaService $mathCaptcha,
     ) {}
+
+    /**
+     * Verifikasi jawaban captcha matematika admin sebelum tombol masuk aktif.
+     */
+    public function verifyCaptcha(Request $request): JsonResponse
+    {
+        $result = $this->mathCaptcha->verify(
+            self::CAPTCHA_PREFIX,
+            $request->input('answer'),
+            'Verifikasi berhasil! Silakan tekan Masuk Dashboard Administrator.'
+        );
+
+        return response()->json(
+            collect($result)->except('status')->all(),
+            $result['status']
+        );
+    }
+
+    /**
+     * Muat ulang soal captcha matematika baru untuk login admin.
+     */
+    public function refreshCaptcha(): JsonResponse
+    {
+        return response()->json([
+            'question' => $this->mathCaptcha->generate(self::CAPTCHA_PREFIX),
+        ]);
+    }
+
     /**
      * Tampilkan formulir autentikasi khusus Administrator KPUM.
      */
@@ -31,7 +64,9 @@ class LoginController extends Controller
             return redirect()->intended(route('admin.dashboard'));
         }
 
-        return view('admin.login');
+        return view('admin.login', [
+            'captchaQuestion' => $this->mathCaptcha->generate(self::CAPTCHA_PREFIX),
+        ]);
     }
 
     /**
@@ -41,6 +76,16 @@ class LoginController extends Controller
     {
         $identifier = trim((string) $request->input('identifier', ''));
         $password   = (string) $request->input('password', '');
+
+        if (! $this->mathCaptcha->isSatisfied(self::CAPTCHA_PREFIX, $request->input('captcha_answer'))) {
+            $this->mathCaptcha->generate(self::CAPTCHA_PREFIX);
+
+            return back()
+                ->withInput(['identifier' => $identifier])
+                ->withErrors([
+                    'captcha' => 'Silakan selesaikan verifikasi matematika terlebih dahulu.',
+                ]);
+        }
 
         if ($identifier === '' && $password === '') {
             return back()
@@ -100,6 +145,8 @@ class LoginController extends Controller
                     'general' => 'Batas maksimal ' . AdminSessionLimiterService::MAX_CONCURRENT_SESSIONS . ' pengguna aktif tercapai. Keluar dari perangkat lain untuk masuk.',
                 ]);
         }
+
+        $this->mathCaptcha->forget(self::CAPTCHA_PREFIX);
 
         Auth::guard('admin')->login($admin);
         $request->session()->regenerate();

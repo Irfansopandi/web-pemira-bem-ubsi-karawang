@@ -27,6 +27,8 @@ Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 // Autentikasi Khusus Administrator KPUM
 Route::get('/admin/login', [AdminLoginController::class, 'showLoginForm'])->name('admin.login');
 Route::post('/admin/login', [AdminLoginController::class, 'login'])->name('admin.login.submit');
+Route::post('/admin/login/captcha/verify', [AdminLoginController::class, 'verifyCaptcha'])->name('admin.login.captcha.verify');
+Route::post('/admin/login/captcha/refresh', [AdminLoginController::class, 'refreshCaptcha'])->name('admin.login.captcha.refresh');
 Route::post('/admin/logout', [AdminLoginController::class, 'logout'])->name('admin.logout');
 
 // Area Mahasiswa (Bilik Suara)

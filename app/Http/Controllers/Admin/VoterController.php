@@ -36,10 +36,10 @@ class VoterController extends Controller
 
         $query = $this->buildFilteredQuery($request, $period);
 
-        $participations = $query->paginate(10)->withQueryString();
+        $participations = $query->paginate(10)->appends($request->except(['live', '_t']));
 
-        // Respon AJAX / Polling Background untuk Live Auto-Sync (jangan bajak navigasi SPA HTML)
-        if ($request->has('live') || $request->wantsJson()) {
+        // Respon AJAX / Polling Background untuk Live Auto-Sync (jangan bajak navigasi browser HTML)
+        if (($request->has('live') && $request->ajax()) || $request->wantsJson()) {
             $votersData = $participations->mapWithKeys(function ($part) {
                 $isPresent = (bool) !empty($part->verified_at);
                 $verifierText = 'Belum Mengisi Buku Tamu';
