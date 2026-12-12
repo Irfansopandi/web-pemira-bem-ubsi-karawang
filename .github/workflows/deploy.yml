@@ -46,6 +46,8 @@ jobs:
             **/.env.*
             **/storage/logs/*.log
             **/storage/*.key
+            **/storage/app/public/**
+            **/public/storage/**
             **/storage/framework/cache/data/**
             **/storage/framework/sessions/**
             **/storage/framework/views/*.php
