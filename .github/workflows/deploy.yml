@@ -14,20 +14,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.3'
-          coverage: none
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: 'npm'
-
-      - name: Install Composer dependencies
-        run: composer install --no-dev --optimize-autoloader --no-interaction
 
       - name: Build frontend assets
         run: |
@@ -49,11 +40,15 @@ jobs:
             **/.gemini/**
             **/docs/**
             **/node_modules/**
+            **/vendor/**
             **/tests/**
             **/.env
             **/.env.*
             **/storage/logs/*.log
             **/storage/*.key
+            **/storage/framework/cache/data/**
+            **/storage/framework/sessions/**
+            **/storage/framework/views/*.php
             **/bootstrap/cache/*.php
             **/*.md
             **/phpunit.xml
