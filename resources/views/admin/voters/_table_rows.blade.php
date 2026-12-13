@@ -19,6 +19,7 @@
 
         $voterData = [
             'nim' => (string) $part->student_nim,
+            'voter_type' => (string) ($part->student->voter_type ?? 'student'),
             'name' => (string) ($part->student->name ?? 'Mahasiswa'),
             'study_program' => (string) ($part->student->study_program ?? '-'),
             'class_name' => (string) ($part->student->class_name ?? '-'),
@@ -38,7 +39,18 @@
     <tr class="hover:bg-slate-50/80 transition-colors">
         <td class="py-3.5 px-5">
             <div class="flex flex-col">
-                <span class="font-bold text-slate-900 text-xs">{{ $part->student->name ?? 'Mahasiswa' }}</span>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-bold text-slate-900 text-xs">{{ $part->student->name ?? 'Mahasiswa' }}</span>
+                    @if(($part->student->voter_type ?? 'student') === 'lecturer')
+                        <span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200">
+                            Dosen / Tendik
+                        </span>
+                    @else
+                        <span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider bg-red-50 text-[#940C10] border border-red-200/70">
+                            Mahasiswa
+                        </span>
+                    @endif
+                </div>
                 <span class="font-mono text-[11px] text-[#940C10] font-bold mt-0.5">{{ $part->student_nim }}</span>
                 <span class="text-[11px] text-slate-500 font-medium">{{ $part->student->study_program ?? '-' }}</span>
             </div>

@@ -151,7 +151,9 @@ class LoginController extends Controller
      */
     public function login(Request $request): RedirectResponse
     {
-        $identifier = trim((string) $request->input('identifier', ''));
+        $loginType = $request->input('login_type', 'student') === 'lecturer' ? 'lecturer' : 'student';
+        $rawIdentifier = trim((string) $request->input('identifier', ''));
+        $identifier = $loginType === 'lecturer' ? strtoupper($rawIdentifier) : $rawIdentifier;
 
         // 0. Validasi Captcha Matematika (maksimal hasil 10) sebelum memproses login
         $captchaVerified = session('login_captcha_verified') === true;
@@ -168,29 +170,44 @@ class LoginController extends Controller
             $this->generateMathCaptcha();
 
             return back()
-                ->withInput(['identifier' => $identifier])
+                ->withInput(['identifier' => $identifier, 'login_type' => $loginType])
                 ->withErrors([
                     'captcha' => 'Silakan selesaikan verifikasi matematika terlebih dahulu.',
                 ]);
         }
 
-        // 1. Validasi NIM tidak boleh kosong
+        // 1. Validasi input tidak boleh kosong & sesuai format peran
         if ($identifier === '') {
             return back()
-                ->withInput(['identifier' => $identifier])
+                ->withInput(['identifier' => $identifier, 'login_type' => $loginType])
                 ->withErrors([
-                    'identifier' => 'Silakan masukkan NIM Anda.',
+                    'identifier' => $loginType === 'lecturer'
+                        ? 'Silakan masukkan Kode Dosen / Tendik Anda (3 huruf).'
+                        : 'Silakan masukkan NIM Anda.',
                 ]);
         }
 
-        // 2. Cari mahasiswa di DPT berdasarkan NIM
-        $student = Student::where('nim', $identifier)->first();
+        if ($loginType === 'lecturer' && ! preg_match('/^[A-Z]{3}$/', $identifier)) {
+            return back()
+                ->withInput(['identifier' => $identifier, 'login_type' => $loginType])
+                ->withErrors([
+                    'identifier' => 'Kode Dosen / Tendik harus tepat 3 huruf (contoh: MDS, KYK, NRS).',
+                ]);
+        }
+
+        // 2. Cari pemilih di database berdasarkan NIM / Kode Dosen
+        $student = Student::where('nim', $identifier)
+            ->when($loginType === 'lecturer', fn ($q) => $q->where('voter_type', 'lecturer'))
+            ->when($loginType === 'student', fn ($q) => $q->where('voter_type', '!=', 'lecturer'))
+            ->first();
 
         if (! $student) {
             return back()
-                ->withInput(['identifier' => $identifier])
+                ->withInput(['identifier' => $identifier, 'login_type' => $loginType])
                 ->withErrors([
-                    'identifier' => "NIM '{$identifier}' tidak terdaftar di DPT.",
+                    'identifier' => $loginType === 'lecturer'
+                        ? "Kode Dosen / Tendik '{$identifier}' belum terdaftar di Buku Tamu Digital."
+                        : "NIM '{$identifier}' tidak terdaftar di DPT.",
                 ]);
         }
 
@@ -259,9 +276,11 @@ class LoginController extends Controller
 
         if (! $presence['is_present']) {
             return back()
-                ->withInput(['identifier' => $identifier])
+                ->withInput(['identifier' => $identifier, 'login_type' => $loginType])
                 ->withErrors([
-                    'identifier' => "NIM {$student->nim} ({$student->name}) belum mengisi Buku Tamu.",
+                    'identifier' => $loginType === 'lecturer'
+                        ? "Kode {$student->nim} ({$student->name}) belum mengisi Buku Tamu."
+                        : "NIM {$student->nim} ({$student->name}) belum mengisi Buku Tamu.",
                 ]);
         }
 

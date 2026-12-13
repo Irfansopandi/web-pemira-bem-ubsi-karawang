@@ -22,6 +22,7 @@ class Student extends Authenticatable
 
     protected $fillable = [
         'nim',
+        'voter_type',
         'name',
         'study_program',
         'class_name',
@@ -30,6 +31,11 @@ class Student extends Authenticatable
         'email_kampus',
         'is_active',
     ];
+
+    public function isLecturer(): bool
+    {
+        return $this->voter_type === 'lecturer';
+    }
 
     protected $hidden = [
         'remember_token',

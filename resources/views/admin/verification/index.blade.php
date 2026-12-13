@@ -294,7 +294,7 @@
                         </div>
                         <span class="mt-1 text-[11px] font-bold text-center"
                               :class="currentStep >= 1 ? 'text-[#940c10]' : 'text-slate-400'">
-                            Asal Kampus
+                            Status Pemilih
                         </span>
                     </div>
 
@@ -338,7 +338,7 @@
             </div>
 
             <!-- ================================================ -->
-            <!-- STEP 1: PILIH ASAL KAMPUS                        -->
+            <!-- STEP 1: PILIH STATUS PEMILIH                     -->
             <!-- ================================================ -->
             <div x-show="currentStep === 1" 
                  x-transition:enter="transition ease-out duration-300"
@@ -347,25 +347,25 @@
                 <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-7 space-y-5">
                     <div class="text-center space-y-1">
                         <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                            Pilih Asal Kampus
+                            Pilih Status Pemilih
                         </h2>
                         <p class="text-xs sm:text-sm text-slate-500 font-normal">
-                            Pilih asal kampus yang sesuai dengan status Anda saat ini.
+                            Silakan pilih apakah Anda hadir sebagai Mahasiswa atau Dosen / Tendik.
                         </p>
                     </div>
 
-                    <!-- Grid 2 Pilihan: Karawang dan Cikampek -->
+                    <!-- Grid 2 Pilihan: Mahasiswa dan Dosen / Tendik -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                         
-                        <!-- Pilihan 1: UBSI Karawang -->
-                        <div @click="selectCampus('UBSI Karawang')"
+                        <!-- Pilihan 1: Mahasiswa -->
+                        <div @click="selectVoterType('student')"
                              class="rounded-2xl border-2 p-5 sm:p-6 text-center cursor-pointer transition-all duration-200 select-none group relative"
-                             :class="selectedCampus === 'UBSI Karawang' 
+                             :class="voterType === 'student' 
                                  ? 'border-[#940c10] bg-red-50/40 ring-4 ring-red-500/10 shadow-md' 
                                  : 'border-slate-200/90 hover:border-red-300 hover:bg-slate-50/60'">
                             
                             <!-- Checkmark Badge on Selected -->
-                            <div x-show="selectedCampus === 'UBSI Karawang'" 
+                            <div x-show="voterType === 'student'" 
                                  class="absolute top-3.5 right-3.5 w-6 h-6 rounded-full bg-[#940c10] text-white flex items-center justify-center">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
                             </div>
@@ -373,28 +373,28 @@
                             <!-- Avatar Circle Icon -->
                             <div class="w-12 h-12 rounded-full bg-red-100 text-[#940c10] flex items-center justify-center mx-auto mb-3 group-hover:scale-105 transition-transform">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                                    <circle cx="12" cy="7" r="4"></circle>
+                                    <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                                    <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
                                 </svg>
                             </div>
 
                             <h3 class="text-base font-black text-slate-900 tracking-tight">
-                                UBSI Karawang
+                                Mahasiswa
                             </h3>
                             <p class="text-xs text-slate-500 font-normal mt-1">
-                                Mahasiswa / Pemilih UBSI Kampus Kabupaten Karawang
+                                Pemilih terdaftar DPT UBSI (asal kampus otomatis dari data DPT)
                             </p>
                         </div>
 
-                        <!-- Pilihan 2: UBSI Cikampek -->
-                        <div @click="selectCampus('UBSI Cikampek')"
+                        <!-- Pilihan 2: Dosen / Tendik -->
+                        <div @click="selectVoterType('lecturer')"
                              class="rounded-2xl border-2 p-5 sm:p-6 text-center cursor-pointer transition-all duration-200 select-none group relative"
-                             :class="selectedCampus === 'UBSI Cikampek' 
+                             :class="voterType === 'lecturer' 
                                  ? 'border-[#940c10] bg-red-50/40 ring-4 ring-red-500/10 shadow-md' 
                                  : 'border-slate-200/90 hover:border-red-300 hover:bg-slate-50/60'">
                             
                             <!-- Checkmark Badge on Selected -->
-                            <div x-show="selectedCampus === 'UBSI Cikampek'" 
+                            <div x-show="voterType === 'lecturer'" 
                                  class="absolute top-3.5 right-3.5 w-6 h-6 rounded-full bg-[#940c10] text-white flex items-center justify-center">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
                             </div>
@@ -408,10 +408,10 @@
                             </div>
 
                             <h3 class="text-base font-black text-slate-900 tracking-tight">
-                                UBSI Cikampek
+                                Dosen / Tendik
                             </h3>
                             <p class="text-xs text-slate-500 font-normal mt-1">
-                                Mahasiswa / Pemilih UBSI Kampus Cikampek
+                                Pengisian manual menggunakan Kode Dosen / Tendik (3 huruf)
                             </p>
                         </div>
 
@@ -427,7 +427,7 @@
                         
                         <button type="button" 
                                 @click="goToStep(2)"
-                                :disabled="!selectedCampus"
+                                :disabled="!voterType"
                                 class="px-6 py-2.5 rounded-xl bg-[#940c10] hover:bg-[#7a0a0d] disabled:opacity-40 disabled:cursor-not-allowed text-xs sm:text-sm font-bold text-white transition-all shadow-md shadow-red-950/20 flex items-center gap-2 cursor-pointer">
                             <span>Selanjutnya</span>
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
@@ -446,16 +446,18 @@
                 
                 <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-6 space-y-3.5">
                     <div>
-                        <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                        <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight"
+                            x-text="voterType === 'lecturer' ? 'Data Diri Dosen / Tendik' : 'Data Diri Mahasiswa'">
                             Data Diri
                         </h2>
-                        <p class="text-xs text-slate-500 font-normal mt-0.5">
+                        <p class="text-xs text-slate-500 font-normal mt-0.5"
+                           x-text="voterType === 'lecturer' ? 'Semua kolom di bawah ini wajib diisi dengan benar.' : 'Mohon lengkapi data di bawah ini dengan benar.'">
                             Mohon lengkapi data di bawah ini dengan benar.
                         </p>
                     </div>
 
-                    <!-- Form Inputs (2 Kolom Layout) -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
+                    <!-- Form Inputs MAHASISWA (2 Kolom Layout) -->
+                    <div x-show="voterType === 'student'" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
                         
                         <!-- NIM (Nomor Induk Mahasiswa - Hanya Angka) -->
                         <div class="space-y-1 sm:col-span-2">
@@ -573,6 +575,62 @@
 
                     </div>
 
+                    <!-- Form Inputs DOSEN / TENDIK (Input Manual Wajib Semua) -->
+                    <div x-show="voterType === 'lecturer'" x-cloak class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
+                        <!-- Kode Dosen / Tendik (3 Huruf) -->
+                        <div class="space-y-1">
+                            <label class="block text-xs font-bold text-slate-800">
+                                Kode Dosen / Tendik <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text"
+                                   x-model="lecturerCode"
+                                   maxlength="3"
+                                   @input="lecturerCode = $event.target.value.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 3)"
+                                   placeholder="Contoh: MDS, KYK, NRS"
+                                   class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-mono font-bold uppercase tracking-widest text-slate-900 placeholder:font-sans placeholder:font-normal placeholder:tracking-normal placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#940c10] shadow-2xs transition-all">
+                            <span class="text-[11px] text-slate-400 block">Wajib tepat 3 huruf kapital (tanpa angka/spasi).</span>
+                        </div>
+
+                        <!-- Nama Lengkap -->
+                        <div class="space-y-1">
+                            <label class="block text-xs font-bold text-slate-800">
+                                Nama Lengkap <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text"
+                                   x-model="fullName"
+                                   placeholder="Masukkan nama lengkap Anda"
+                                   class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 placeholder:font-normal placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#940c10] shadow-2xs transition-all">
+                        </div>
+
+                        <!-- No. WhatsApp (Wajib) -->
+                        <div class="space-y-1">
+                            <label class="block text-xs font-bold text-slate-800">
+                                No. WhatsApp <span class="text-red-500">*</span>
+                            </label>
+                            <input type="tel"
+                                   x-model="phone"
+                                   inputmode="numeric"
+                                   pattern="[0-9]*"
+                                   maxlength="16"
+                                   @input="phone = $event.target.value.replace(/\D/g, '')"
+                                   placeholder="Contoh: 081234567890"
+                                   class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#940c10] shadow-2xs transition-all">
+                        </div>
+
+                        <!-- Alamat Email (Wajib) -->
+                        <div class="space-y-1">
+                            <label class="block text-xs font-bold text-slate-800">
+                                Alamat Email <span class="text-red-500">*</span>
+                            </label>
+                            <input type="email"
+                                   x-model="email"
+                                   @input="emailError = ''"
+                                   placeholder="nama@bsi.ac.id"
+                                   :class="emailError ? 'border-red-500 focus:ring-red-500' : 'border-slate-300 focus:ring-[#940c10]'"
+                                   class="w-full px-3.5 py-2 rounded-xl border text-sm font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 shadow-2xs transition-all">
+                        </div>
+                    </div>
+
                     <!-- Action Buttons -->
                     <div class="flex items-center justify-between pt-3.5 border-t border-slate-100">
                         <button type="button" 
@@ -614,8 +672,8 @@
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                             
                             <div>
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Asal Kampus</span>
-                                <span class="font-extrabold text-slate-900 text-xs sm:text-sm mt-0.5 block truncate" x-text="selectedCampus"></span>
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block" x-text="voterType === 'lecturer' ? 'Status Pemilih' : 'Asal Kampus'">Asal Kampus</span>
+                                <span class="font-extrabold text-slate-900 text-xs sm:text-sm mt-0.5 block truncate" x-text="voterType === 'lecturer' ? 'Dosen / Tendik' : (selectedCampus || '-')"></span>
                             </div>
 
                             <div>
@@ -624,18 +682,18 @@
                             </div>
 
                             <div>
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">NIM</span>
-                                <span class="font-mono font-bold text-[#940c10] text-xs sm:text-sm mt-0.5 block" x-text="nim"></span>
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block" x-text="voterType === 'lecturer' ? 'Kode Dosen / Tendik' : 'NIM'">NIM</span>
+                                <span class="font-mono font-bold text-[#940c10] text-xs sm:text-sm mt-0.5 block" x-text="voterType === 'lecturer' ? lecturerCode : nim"></span>
                             </div>
 
                             <div>
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Program Studi</span>
-                                <span class="font-bold text-slate-900 text-xs sm:text-sm mt-0.5 block truncate" x-text="studyProgram"></span>
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block" x-text="voterType === 'lecturer' ? 'Kategori' : 'Program Studi'">Program Studi</span>
+                                <span class="font-bold text-slate-900 text-xs sm:text-sm mt-0.5 block truncate" x-text="voterType === 'lecturer' ? 'Dosen / Tendik' : studyProgram"></span>
                             </div>
 
                             <div>
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Kelas / Semester</span>
-                                <span class="font-bold text-slate-900 text-xs sm:text-sm mt-0.5 block" x-text="className"></span>
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block" x-text="voterType === 'lecturer' ? 'Unit' : 'Kelas / Semester'">Kelas / Semester</span>
+                                <span class="font-bold text-slate-900 text-xs sm:text-sm mt-0.5 block" x-text="voterType === 'lecturer' ? 'UBSI Karawang' : className"></span>
                             </div>
 
                             <div>
@@ -833,7 +891,7 @@
                     Kehadiran Berhasil Disimpan
                 </span>
                 <h3 class="text-lg sm:text-xl font-black text-slate-900 mt-2" x-text="lastVerifiedName"></h3>
-                <p class="text-xs text-slate-500 font-mono mt-0.5" x-text="'NIM: ' + lastVerifiedNim"></p>
+                <p class="text-xs text-slate-500 font-mono mt-0.5" x-text="(voterType === 'lecturer' ? 'Kode: ' : 'NIM: ') + lastVerifiedNim"></p>
                 <div class="mt-3 p-3.5 rounded-xl bg-red-50 text-xs text-[#940c10] font-medium border border-red-100">
                     Hak suara Anda telah <strong class="text-[#940c10]">AKTIF</strong>. Silakan segera menuju ke <strong>Bilik Suara</strong> untuk mencoblos.
                 </div>
@@ -867,8 +925,10 @@
     <script>
     document.addEventListener('alpine:init', () => {
         Alpine.data('bukuTamuApp', (config) => ({
-            currentStep: 0, // 0: Beranda, 1: Asal Kampus, 2: Data Diri, 3: Konfirmasi
+            currentStep: 0, // 0: Beranda, 1: Status Pemilih, 2: Data Diri, 3: Konfirmasi
+            voterType: '', // 'student' | 'lecturer'
             selectedCampus: '',
+            lecturerCode: '',
             nim: '',
             fullName: '',
             studyProgram: '',
@@ -910,6 +970,30 @@
             },
 
             handleStep2Next() {
+                if (this.voterType === 'lecturer') {
+                    const cleanCode = (this.lecturerCode || '').replace(/[^a-zA-Z]/g, '').toUpperCase();
+                    this.lecturerCode = cleanCode;
+                    if (!/^[A-Z]{3}$/.test(cleanCode)) {
+                        this.openStatusPopup('error', 'Kode Dosen / Tendik wajib tepat 3 huruf kapital (contoh: MDS, KYK, NRS).');
+                        return;
+                    }
+                    if (!this.fullName || this.fullName.trim().length < 2) {
+                        this.openStatusPopup('error', 'Nama lengkap Dosen / Tendik wajib diisi.');
+                        return;
+                    }
+                    const cleanPhone = (this.phone || '').replace(/\D/g, '');
+                    if (!cleanPhone || cleanPhone.length < 8) {
+                        this.openStatusPopup('error', 'No. WhatsApp wajib diisi (minimal 8 digit angka).');
+                        return;
+                    }
+                    if (!this.validateEmail()) {
+                        this.openStatusPopup('error', this.emailError);
+                        return;
+                    }
+                    this.goToStep(3);
+                    return;
+                }
+
                 if (this.status !== 'ready' || !this.student) {
                     const msg = (!this.statusMessage || this.status === 'idle')
                         ? 'Silakan masukkan NIM dan klik Cek DPT terlebih dahulu sebelum melanjutkan.'
@@ -981,12 +1065,23 @@
                 }
             },
 
-            selectCampus(campus) {
-                this.selectedCampus = campus;
-                // Otomatis lanjut ke step 2 setelah memilih kampus
+            selectVoterType(type) {
+                this.voterType = type;
+                this.selectedCampus = '';
+                this.lecturerCode = '';
+                this.nim = '';
+                this.fullName = '';
+                this.studyProgram = '';
+                this.className = '';
+                this.phone = '';
+                this.email = '';
+                this.emailError = '';
+                this.status = 'idle';
+                this.statusMessage = '';
+                this.student = null;
                 setTimeout(() => {
                     this.goToStep(2);
-                }, 200);
+                }, 180);
             },
 
             onNimInput() {
@@ -1030,7 +1125,7 @@
                             this.email = data.student.email_kampus;
                             this.validateEmail();
                         }
-                        if (data.student.asal_kampus && !this.selectedCampus) {
+                        if (data.student.asal_kampus) {
                             this.selectedCampus = data.student.asal_kampus;
                         }
                     } else {
@@ -1153,7 +1248,8 @@
             },
 
             async submitVerification() {
-                if (!this.student || !this.hasSignature || this.isSubmitting) return;
+                if (!this.hasSignature || this.isSubmitting) return;
+                if (this.voterType === 'student' && !this.student) return;
 
                 if (!this.validateEmail()) {
                     this.goToStep(2);
@@ -1163,6 +1259,24 @@
                 const signatureData = this.canvas.toDataURL('image/png');
                 this.isSubmitting = true;
 
+                const payload = this.voterType === 'lecturer'
+                    ? {
+                        voter_type: 'lecturer',
+                        code: this.lecturerCode.trim().toUpperCase(),
+                        name: this.fullName.trim(),
+                        phone: this.phone ? this.phone.replace(/\D/g, '') : '',
+                        email: this.email ? this.email.trim() : '',
+                        signature: signatureData,
+                    }
+                    : {
+                        voter_type: 'student',
+                        nim: this.student.nim,
+                        signature: signatureData,
+                        tps_location: this.selectedCampus || this.student.asal_kampus || 'UBSI Karawang',
+                        phone: this.phone ? this.phone.replace(/\D/g, '') : null,
+                        email: this.email ? this.email.trim() : '',
+                    };
+
                 try {
                     const response = await fetch(config.storeUrl, {
                         method: 'POST',
@@ -1171,26 +1285,21 @@
                             'X-CSRF-TOKEN': config.csrfToken,
                             'Accept': 'application/json'
                         },
-                        body: JSON.stringify({
-                            nim: this.student.nim,
-                            signature: signatureData,
-                            tps_location: this.selectedCampus,
-                            phone: this.phone ? this.phone.replace(/\D/g, '') : null,
-                            email: this.email ? this.email.trim() : ''
-                        })
+                        body: JSON.stringify(payload)
                     });
 
                     const data = await response.json();
 
                     if (response.ok && data.success) {
-                        this.lastVerifiedName = this.student.name;
-                        this.lastVerifiedNim = this.student.nim;
+                        this.lastVerifiedName = this.voterType === 'lecturer' ? this.fullName.trim() : this.student.name;
+                        this.lastVerifiedNim = this.voterType === 'lecturer' ? this.lecturerCode.trim().toUpperCase() : this.student.nim;
                         this.openSuccessModal();
                     } else {
-                        alert(data.message || 'Gagal menyimpan kehadiran.');
+                        const firstError = data.errors ? Object.values(data.errors)[0]?.[0] : null;
+                        this.openStatusPopup('error', firstError || data.message || 'Gagal menyimpan kehadiran.');
                     }
                 } catch (err) {
-                    alert('Terjadi kesalahan jaringan saat menyimpan.');
+                    this.openStatusPopup('error', 'Terjadi kesalahan jaringan saat menyimpan.');
                 } finally {
                     this.isSubmitting = false;
                 }
@@ -1218,7 +1327,9 @@
 
             resetAll() {
                 this.currentStep = 0;
+                this.voterType = '';
                 this.selectedCampus = '';
+                this.lecturerCode = '';
                 this.nim = '';
                 this.fullName = '';
                 this.studyProgram = '';

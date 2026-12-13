@@ -89,22 +89,6 @@ class VoterVerificationController extends Controller
      */
     public function store(Request $request): JsonResponse
     {
-        $request->validate([
-            'nim' => ['required', 'string', 'regex:/^[0-9]+$/'],
-            'signature' => 'required|string',
-            'tps_location' => 'required|string|max:100',
-            'phone' => ['nullable', 'string', 'regex:/^[0-9]+$/', 'max:25'],
-            'email' => ['required', 'email:filter', 'max:150'],
-        ], [
-            'nim.required' => 'NIM mahasiswa wajib diisi.',
-            'nim.regex' => 'NIM hanya boleh berisi angka.',
-            'signature.required' => 'Tanda tangan digital wajib dibubuhkan di canvas.',
-            'tps_location.required' => 'Asal kampus wajib dipilih (Karawang atau Cikampek).',
-            'phone.regex' => 'Nomor telepon/WhatsApp hanya boleh berisi angka.',
-            'email.required' => 'Alamat email wajib diisi.',
-            'email.email' => 'Format alamat email tidak valid (harus mengandung @ dan domain yang benar).',
-        ]);
-
         $period = $this->electionService->getSelectedPeriod();
 
         if (! $period) {
@@ -115,19 +99,69 @@ class VoterVerificationController extends Controller
         }
 
         $admin = Auth::guard('admin')->user();
-        $tpsLocation = $request->input('tps_location');
+        $voterType = $request->input('voter_type', 'student');
 
-        $result = $this->verificationService->verify(
-            nim: $request->input('nim'),
-            signatureData: $request->input('signature'),
-            adminId: $admin?->id,
-            tpsLocation: $tpsLocation,
-            period: $period,
-            phone: $request->input('phone'),
-            email: $request->input('email'),
-            ipAddress: $request->ip(),
-            userAgent: $request->userAgent()
-        );
+        if ($voterType === 'lecturer') {
+            $request->validate([
+                'code' => ['required', 'string', 'regex:/^[A-Za-z]{3}$/'],
+                'name' => ['required', 'string', 'max:255'],
+                'phone' => ['required', 'string', 'regex:/^[0-9]+$/', 'min:8', 'max:20'],
+                'email' => ['required', 'email:filter', 'max:150'],
+                'signature' => ['required', 'string'],
+            ], [
+                'code.required' => 'Kode dosen/tendik wajib diisi.',
+                'code.regex' => 'Kode dosen/tendik harus tepat 3 huruf (contoh: MDS, KYK, NRS).',
+                'name.required' => 'Nama lengkap dosen/tendik wajib diisi.',
+                'phone.required' => 'No. WhatsApp wajib diisi.',
+                'phone.regex' => 'No. WhatsApp hanya boleh berisi angka.',
+                'phone.min' => 'No. WhatsApp minimal 8 digit.',
+                'email.required' => 'Alamat email wajib diisi.',
+                'email.email' => 'Format alamat email tidak valid.',
+                'signature.required' => 'Tanda tangan digital wajib dibubuhkan di canvas.',
+            ]);
+
+            $result = $this->verificationService->verifyLecturer(
+                code: $request->input('code'),
+                name: $request->input('name'),
+                phone: $request->input('phone'),
+                email: $request->input('email'),
+                signatureData: $request->input('signature'),
+                adminId: $admin?->id,
+                period: $period,
+                ipAddress: $request->ip(),
+                userAgent: $request->userAgent()
+            );
+        } else {
+            $request->validate([
+                'nim' => ['required', 'string', 'regex:/^[0-9]+$/'],
+                'signature' => 'required|string',
+                'tps_location' => 'nullable|string|max:100',
+                'phone' => ['nullable', 'string', 'regex:/^[0-9]+$/', 'max:25'],
+                'email' => ['required', 'email:filter', 'max:150'],
+            ], [
+                'nim.required' => 'NIM mahasiswa wajib diisi.',
+                'nim.regex' => 'NIM hanya boleh berisi angka.',
+                'signature.required' => 'Tanda tangan digital wajib dibubuhkan di canvas.',
+                'phone.regex' => 'Nomor telepon/WhatsApp hanya boleh berisi angka.',
+                'email.required' => 'Alamat email wajib diisi.',
+                'email.email' => 'Format alamat email tidak valid (harus mengandung @ dan domain yang benar).',
+            ]);
+
+            $studentRecord = \App\Models\Student::where('nim', trim((string) $request->input('nim')))->first();
+            $tpsLocation = $request->input('tps_location') ?: ($studentRecord?->asal_kampus ?: 'UBSI Karawang');
+
+            $result = $this->verificationService->verify(
+                nim: $request->input('nim'),
+                signatureData: $request->input('signature'),
+                adminId: $admin?->id,
+                tpsLocation: $tpsLocation,
+                period: $period,
+                phone: $request->input('phone'),
+                email: $request->input('email'),
+                ipAddress: $request->ip(),
+                userAgent: $request->userAgent()
+            );
+        }
 
         if (! $result['success']) {
             return response()->json($result, 422);

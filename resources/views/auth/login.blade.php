@@ -242,9 +242,11 @@
                 </div>
             </div>
 
-            <!-- Body Kartu Kanan: Form Input Putih Bersih (Pure White Section Khusus Mahasiswa) -->
+            <!-- Body Kartu Kanan: Form Input Putih Bersih (Pure White Section Khusus Pemilih) -->
             <div class="px-5 sm:px-6 xl:px-7 py-4 sm:py-5 flex-1 flex flex-col justify-center bg-white"
                  x-data="{
+                     loginMode: @js($errors->any() ? old('login_type', 'student') : ''),
+                     identifierValue: @js(old('identifier', '')),
                      isSubmitting: false,
                      captchaQuestion: @js($captchaQuestion ?? ''),
                      captchaAnswer: '',
@@ -331,6 +333,15 @@
                              this.captchaError = 'Gagal memuat soal baru. Silakan coba lagi.';
                          }
                      },
+                     selectMode(mode) {
+                         this.loginMode = mode;
+                         this.identifierValue = '';
+                         this.captchaError = '';
+                         this.$nextTick(() => {
+                             this.drawCaptcha();
+                             this.$refs.identifierInput?.focus();
+                         });
+                     },
                      async verifyCaptcha() {
                          if (this.captchaVerified || this.captchaChecking) return;
                          if (this.captchaAnswer.trim() === '') {
@@ -407,10 +418,59 @@
                         </div>
                     @endif
 
-                    <!-- FORMULIR MASUK BILIK SUARA (HANYA SATU KOLOM INPUT NIM NUMERIK) -->
-                    <form method="POST" action="{{ route('login.submit') }}" class="space-y-3" @submit="if (!captchaVerified) { $event.preventDefault(); captchaError = 'Silakan selesaikan verifikasi matematika terlebih dahulu.'; return; } isSubmitting = true" novalidate>
+                    <!-- TAMPILAN AWAL: PILIHAN MASUK SEBAGAI MAHASISWA ATAU DOSEN / TENDIK -->
+                    <div x-show="loginMode === ''" class="space-y-3.5 py-2">
+                        <div class="text-center">
+                            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">Pilih Jenis Pemilih</h3>
+                            <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">Silakan pilih status Anda untuk masuk ke bilik suara digital.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <button type="button"
+                                    @click="selectMode('student')"
+                                    class="group rounded-2xl border-2 border-slate-200 hover:border-[#940C10] hover:bg-red-50/40 p-4 text-center transition-all duration-200 cursor-pointer">
+                                <div class="w-11 h-11 rounded-full bg-red-100 text-[#940C10] flex items-center justify-center mx-auto mb-2.5 group-hover:scale-105 transition-transform">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                                        <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                                    </svg>
+                                </div>
+                                <span class="block text-sm font-extrabold text-slate-900">Mahasiswa</span>
+                                <span class="block text-[11px] text-slate-500 mt-0.5">Masuk dengan NIM</span>
+                            </button>
+
+                            <button type="button"
+                                    @click="selectMode('lecturer')"
+                                    class="group rounded-2xl border-2 border-slate-200 hover:border-[#CE9501] hover:bg-amber-50/40 p-4 text-center transition-all duration-200 cursor-pointer">
+                                <div class="w-11 h-11 rounded-full bg-amber-100 text-[#CE9501] flex items-center justify-center mx-auto mb-2.5 group-hover:scale-105 transition-transform">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                        <circle cx="12" cy="7" r="4"></circle>
+                                    </svg>
+                                </div>
+                                <span class="block text-sm font-extrabold text-slate-900">Dosen / Tendik</span>
+                                <span class="block text-[11px] text-slate-500 mt-0.5">Masuk dengan Kode 3 Huruf</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- FORMULIR MASUK BILIK SUARA -->
+                    <form x-show="loginMode !== ''" x-cloak method="POST" action="{{ route('login.submit') }}" class="space-y-3" @submit="if (!captchaVerified) { $event.preventDefault(); captchaError = 'Silakan selesaikan verifikasi matematika terlebih dahulu.'; return; } isSubmitting = true" novalidate>
                         @csrf
+                        <input type="hidden" name="login_type" :value="loginMode">
                         <input type="hidden" name="captcha_answer" :value="captchaAnswer">
+
+                        <div class="flex items-center justify-between gap-2 pb-1">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider"
+                                  :class="loginMode === 'lecturer' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-red-50 text-[#940C10] border border-red-200'"
+                                  x-text="loginMode === 'lecturer' ? 'Bilik Suara Dosen / Tendik' : 'Bilik Suara Mahasiswa'">
+                            </span>
+                            <button type="button"
+                                    @click="loginMode = ''"
+                                    class="text-[11px] font-semibold text-slate-500 hover:text-[#940C10] transition-colors cursor-pointer">
+                                &larr; Ganti Status
+                            </button>
+                        </div>
 
                         <div>
                             <label for="identifier" class="flex items-center gap-1.5 text-xs font-bold text-slate-800 uppercase tracking-wider mb-1.5">
@@ -418,22 +478,21 @@
                                     <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
                                     <circle cx="12" cy="7" r="4" />
                                 </svg>
-                                <span>Nomor Induk Mahasiswa (NIM)</span>
+                                <span x-text="loginMode === 'lecturer' ? 'Kode Dosen / Tendik (3 Huruf)' : 'Nomor Induk Mahasiswa (NIM)'">Nomor Induk Mahasiswa (NIM)</span>
                             </label>
 
                             <input 
                                 type="text" 
                                 name="identifier" 
                                 id="identifier" 
-                                value="{{ old('identifier') }}"
-                                placeholder="Contoh: 12220001" 
-                                inputmode="numeric"
-                                pattern="[0-9]*"
-                                maxlength="20"
-                                oninput="this.value = this.value.replace(/[^0-9]/g, '')"
-                                onkeypress="return (event.charCode >= 48 && event.charCode <= 57)"
-                                autofocus
-                                class="w-full px-4 py-2.5 bg-[#F4F5F8] border {{ $errors->has('identifier') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-slate-200 focus:ring-[#940C10] focus:border-transparent' }} rounded-xl text-sm sm:text-base font-bold text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 transition-all shadow-sm tracking-wider"
+                                x-ref="identifierInput"
+                                x-model="identifierValue"
+                                :placeholder="loginMode === 'lecturer' ? 'Contoh: MDS, KYK, NRS' : 'Contoh: 12220001'" 
+                                :inputmode="loginMode === 'lecturer' ? 'text' : 'numeric'"
+                                :maxlength="loginMode === 'lecturer' ? 3 : 20"
+                                @input="identifierValue = loginMode === 'lecturer' ? $event.target.value.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 3) : $event.target.value.replace(/[^0-9]/g, '')"
+                                :class="loginMode === 'lecturer' ? 'uppercase tracking-widest' : 'tracking-wider'"
+                                class="w-full px-4 py-2.5 bg-[#F4F5F8] border {{ $errors->has('identifier') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-slate-200 focus:ring-[#940C10] focus:border-transparent' }} rounded-xl text-sm sm:text-base font-bold text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 transition-all shadow-sm"
                             >
                             
                             <p class="text-[11px] text-slate-500 mt-1 font-normal flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">

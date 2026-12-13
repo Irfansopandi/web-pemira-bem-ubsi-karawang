@@ -175,9 +175,19 @@
                     <svg class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-3 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></svg>
                 </div>
 
+                <!-- Filter Jenis Pemilih (Mahasiswa / Dosen) -->
+                <div class="relative shrink-0">
+                    <select name="voter_type" onchange="this.form.submit()" class="appearance-none bg-white border border-slate-300 rounded-xl pl-3 pr-8 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#940c10] focus:border-[#940c10] shadow-2xs cursor-pointer">
+                        <option value="">Semua Status</option>
+                        <option value="student" {{ request('voter_type') === 'student' ? 'selected' : '' }}>Mahasiswa</option>
+                        <option value="lecturer" {{ request('voter_type') === 'lecturer' ? 'selected' : '' }}>Dosen / Tendik</option>
+                    </select>
+                    <svg class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-3 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></svg>
+                </div>
+
                 <!-- Input Pencarian -->
                 <div class="relative flex-1 sm:w-56">
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari NIM atau Nama..."
+                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari NIM, Kode, atau Nama..."
                         class="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-300 text-xs font-medium focus:ring-2 focus:ring-[#940c10] focus:border-[#940c10] bg-white shadow-2xs">
                     <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                 </div>
@@ -186,7 +196,7 @@
                     Cari
                 </button>
 
-                @if(request('search') || request('sort'))
+                @if(request('search') || request('sort') || request('voter_type'))
                     <a href="{{ route('admin.voters.index', request()->only('status')) }}" class="p-2 text-slate-400 hover:text-slate-600 text-xs font-bold shrink-0" title="Reset Pencarian & Sortir">
                         &times;
                     </a>
@@ -212,7 +222,7 @@
 
             <!-- Bagian Kanan: Sejajar Teks Menampilkan & di Bawah Kolom Pencarian -->
             <div class="flex items-center gap-2.5 self-end sm:self-auto shrink-0">
-                @if(request('status') || request('search') || request('sort'))
+                @if(request('status') || request('search') || request('sort') || request('voter_type'))
                     <a href="{{ route('admin.voters.index') }}" class="text-[#940C10] hover:underline font-bold text-xs inline-flex items-center gap-1">
                         <span>Reset Semua Filter</span>
                     </a>

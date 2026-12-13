@@ -61,6 +61,7 @@ class VoterController extends Controller
 
                 return [(string) $part->student_nim => [
                     'nim' => (string) $part->student_nim,
+                    'voter_type' => (string) ($part->student->voter_type ?? 'student'),
                     'name' => (string) ($part->student->name ?? 'Mahasiswa'),
                     'study_program' => (string) ($part->student->study_program ?? '-'),
                     'class_name' => (string) ($part->student->class_name ?? '-'),
@@ -142,6 +143,13 @@ class VoterController extends Controller
             $query->whereNotNull('voter_participations.verified_at');
         } elseif ($request->status === 'not_present') {
             $query->whereNull('voter_participations.verified_at');
+        }
+
+        if ($request->filled('voter_type') && in_array($request->voter_type, ['student', 'lecturer'], true)) {
+            $voterType = $request->input('voter_type');
+            $query->whereHas('student', function ($q) use ($voterType) {
+                $q->where('voter_type', $voterType);
+            });
         }
 
         if ($request->filled('search')) {

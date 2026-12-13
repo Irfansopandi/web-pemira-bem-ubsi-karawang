@@ -180,6 +180,115 @@ class VoterVerificationService
     }
 
     /**
+     * Simpan verifikasi kehadiran Dosen / Tendik (input manual kode 3 huruf + TTD digital).
+     *
+     * @return array{success: bool, message: string, participation?: VoterParticipation}
+     */
+    public function verifyLecturer(
+        string $code,
+        string $name,
+        string $phone,
+        string $email,
+        string $signatureData,
+        ?int $adminId,
+        ElectionPeriod $period,
+        ?string $ipAddress = null,
+        ?string $userAgent = null
+    ): array {
+        $code = strtoupper(trim($code));
+        $name = trim($name);
+        $phone = preg_replace('/\D/', '', $phone) ?? '';
+        $email = trim($email);
+
+        $existingParticipation = VoterParticipation::where('election_period_id', $period->id)
+            ->where('student_nim', $code)
+            ->first();
+
+        if ($existingParticipation && $existingParticipation->has_voted) {
+            return [
+                'success' => false,
+                'message' => "Kode Dosen/Tendik '{$code}' sudah menggunakan hak suaranya pada periode ini.",
+            ];
+        }
+
+        if ($existingParticipation && $existingParticipation->verified_at) {
+            return [
+                'success' => false,
+                'message' => "Kode Dosen/Tendik '{$code}' sudah terdaftar hadir di Buku Tamu Digital. Silakan langsung menuju bilik suara.",
+            ];
+        }
+
+        $signaturePath = null;
+        if (! empty($signatureData)) {
+            $signaturePath = $this->saveSignatureImage($signatureData, $period->id, $code);
+        }
+
+        if (! $signaturePath) {
+            return [
+                'success' => false,
+                'message' => 'Tanda tangan digital wajib dibubuhkan sebelum verifikasi.',
+            ];
+        }
+
+        return DB::transaction(function () use ($code, $name, $phone, $email, $signaturePath, $adminId, $period, $ipAddress, $userAgent) {
+            $lecturer = Student::updateOrCreate(
+                ['nim' => $code],
+                [
+                    'voter_type' => 'lecturer',
+                    'name' => $name,
+                    'study_program' => 'Dosen / Tendik',
+                    'class_name' => null,
+                    'semester' => 0,
+                    'asal_kampus' => 'Dosen / Tendik',
+                    'email_kampus' => $email,
+                    'is_active' => true,
+                ]
+            );
+
+            $participation = VoterParticipation::updateOrCreate(
+                [
+                    'election_period_id' => $period->id,
+                    'student_nim' => $lecturer->nim,
+                ],
+                [
+                    'has_voted' => false,
+                    'verified_at' => now('Asia/Jakarta'),
+                    'verified_by_admin_id' => $adminId,
+                    'signature_path' => $signaturePath,
+                    'phone' => $phone,
+                    'tps_location' => 'Dosen / Tendik',
+                    'ip_address' => $ipAddress,
+                    'user_agent' => $userAgent,
+                ]
+            );
+
+            if ($adminId) {
+                AuditLog::create([
+                    'admin_id' => $adminId,
+                    'action' => 'VERIFY_LECTURER_PRESENCE',
+                    'entity_type' => 'VoterParticipation',
+                    'entity_id' => $participation->id,
+                    'old_values' => null,
+                    'new_values' => [
+                        'voter_type' => 'lecturer',
+                        'code' => $lecturer->nim,
+                        'name' => $lecturer->name,
+                        'verified_at' => now()->toIso8601String(),
+                    ],
+                    'ip_address' => $ipAddress,
+                    'created_at' => now(),
+                ]);
+            }
+
+            return [
+                'success' => true,
+                'message' => "Kehadiran Kode {$lecturer->nim} ({$lecturer->name}) berhasil diverifikasi! Hak suara telah aktif di bilik suara.",
+                'participation' => $participation->fresh(['student', 'verifiedBy']),
+            ];
+        });
+    }
+
+    /**
      * Batalkan status verifikasi kehadiran pemilih (hanya jika belum mencoblos).
      *
      * @return array{success: bool, message: string}
