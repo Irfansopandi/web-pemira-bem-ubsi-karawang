@@ -14,6 +14,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -186,6 +187,93 @@ class VoterController extends Controller
         };
 
         return $query;
+    }
+
+    /**
+     * Tambah satu data mahasiswa baru secara manual ke DPT periode aktif.
+     */
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'nim' => ['required', 'string', 'regex:/^[0-9]+$/', 'max:20'],
+            'name' => ['required', 'string', 'max:255'],
+            'study_program' => ['required', 'string', 'max:100'],
+            'class_name' => ['nullable', 'string', 'max:50'],
+            'semester' => ['required', 'integer', 'min:1', 'max:14'],
+            'asal_kampus' => ['required', 'string', 'in:UBSI Karawang,UBSI Cikampek'],
+            'email_kampus' => ['nullable', 'email:filter', 'max:150'],
+        ], [
+            'nim.required' => 'NIM mahasiswa wajib diisi.',
+            'nim.regex' => 'NIM hanya boleh berisi angka.',
+            'name.required' => 'Nama lengkap mahasiswa wajib diisi.',
+            'study_program.required' => 'Program studi wajib diisi.',
+            'semester.required' => 'Semester wajib diisi.',
+            'semester.integer' => 'Semester harus berupa angka.',
+            'asal_kampus.required' => 'Asal kampus wajib dipilih.',
+            'asal_kampus.in' => 'Asal kampus harus UBSI Karawang atau UBSI Cikampek.',
+            'email_kampus.email' => 'Format email tidak valid.',
+        ]);
+
+        $period = $this->electionService->getSelectedPeriod();
+
+        if (! $period) {
+            return back()->with('error', 'Tidak ada periode pemilihan aktif yang dipilih untuk menambahkan mahasiswa.');
+        }
+
+        $nim = trim($validated['nim']);
+        $alreadyInPeriod = VoterParticipation::where('election_period_id', $period->id)
+            ->where('student_nim', $nim)
+            ->exists();
+
+        if ($alreadyInPeriod) {
+            return back()
+                ->withInput()
+                ->with('error', "NIM {$nim} sudah terdaftar di DPT periode {$period->academic_year}.");
+        }
+
+        DB::transaction(function () use ($validated, $nim, $period) {
+            $student = Student::updateOrCreate(
+                ['nim' => $nim],
+                [
+                    'voter_type' => 'student',
+                    'name' => trim($validated['name']),
+                    'study_program' => trim($validated['study_program']),
+                    'class_name' => filled($validated['class_name'] ?? null) ? trim($validated['class_name']) : null,
+                    'semester' => (int) $validated['semester'],
+                    'asal_kampus' => $validated['asal_kampus'],
+                    'email_kampus' => filled($validated['email_kampus'] ?? null)
+                        ? trim($validated['email_kampus'])
+                        : "{$nim}@bsi.ac.id",
+                    'is_active' => true,
+                ]
+            );
+
+            VoterParticipation::create([
+                'election_period_id' => $period->id,
+                'student_nim' => $student->nim,
+                'has_voted' => false,
+            ]);
+
+            AuditLog::create([
+                'admin_id' => Auth::guard('admin')->id(),
+                'action' => 'add_student_dpt',
+                'entity_type' => 'Student',
+                'entity_id' => $period->id,
+                'new_values' => [
+                    'nim' => $student->nim,
+                    'name' => $student->name,
+                    'study_program' => $student->study_program,
+                    'class_name' => $student->class_name,
+                    'semester' => $student->semester,
+                    'asal_kampus' => $student->asal_kampus,
+                    'period_name' => $period->name ?? $period->academic_year,
+                ],
+                'ip_address' => request()->ip(),
+                'created_at' => now(),
+            ]);
+        });
+
+        return back()->with('success', "Mahasiswa {$validated['name']} ({$nim}) berhasil ditambahkan ke DPT periode {$period->academic_year}.");
     }
 
     /**

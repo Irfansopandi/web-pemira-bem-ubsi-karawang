@@ -79,6 +79,16 @@
                     </div>
                 </div>
 
+                <!-- Tombol Tambah Mahasiswa Manual (Antisipasi Mahasiswa Belum Terdaftar DPT) -->
+                <button type="button" @click="isAddOpen = true"
+                    class="flex-1 md:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-extrabold shadow-sm hover:shadow-md transition-all cursor-pointer whitespace-nowrap">
+                    <svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span class="tracking-wide">Tambah Mahasiswa</span>
+                </button>
+
                 <!-- Tombol Import Data (Sejajar di samping tombol Cetak) -->
                 <button type="button" @click="isImportOpen = true"
                     class="flex-1 md:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#940C10] hover:bg-[#7A0A0D] active:scale-95 text-white text-xs font-extrabold shadow-sm hover:shadow-md transition-all cursor-pointer whitespace-nowrap">
@@ -604,6 +614,96 @@
         </div>
     </template>
 
+    <!-- MODAL TAMBAH MAHASISWA MANUAL -->
+    <template x-teleport="body">
+        <div x-show="isAddOpen"
+             x-cloak
+             @keydown.escape.window="if (!isAdding) isAddOpen = false"
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
+             x-transition.opacity.duration.200ms>
+            <div @click.away="if (!isAdding) isAddOpen = false"
+                 class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden">
+                <form method="POST" action="{{ route('admin.voters.store') }}" @submit="isAdding = true">
+                    @csrf
+                    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+                        <div>
+                            <h3 class="text-base font-black text-slate-900 tracking-tight">Tambah Mahasiswa ke DPT</h3>
+                            <p class="text-[11px] text-slate-500 mt-0.5">Tambahkan mahasiswa yang belum terdaftar pada periode {{ $period->academic_year ?? 'aktif' }}.</p>
+                        </div>
+                        <button type="button" @click="isAddOpen = false" :disabled="isAdding"
+                            class="w-8 h-8 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-100 flex items-center justify-center cursor-pointer disabled:opacity-50">
+                            &times;
+                        </button>
+                    </div>
+
+                    <div class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+                        <div class="space-y-1">
+                            <label class="block font-bold text-slate-700">NIM <span class="text-red-500">*</span></label>
+                            <input type="text" name="nim" value="{{ old('nim') }}" required inputmode="numeric" maxlength="20"
+                                oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                                placeholder="Contoh: 12220099"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#940C10] focus:border-transparent">
+                        </div>
+
+                        <div class="space-y-1">
+                            <label class="block font-bold text-slate-700">Nama Lengkap <span class="text-red-500">*</span></label>
+                            <input type="text" name="name" value="{{ old('name') }}" required maxlength="255"
+                                placeholder="Nama sesuai KTM"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#940C10] focus:border-transparent">
+                        </div>
+
+                        <div class="space-y-1">
+                            <label class="block font-bold text-slate-700">Program Studi <span class="text-red-500">*</span></label>
+                            <input type="text" name="study_program" value="{{ old('study_program') }}" required maxlength="100"
+                                placeholder="Contoh: Sistem Informasi"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#940C10] focus:border-transparent">
+                        </div>
+
+                        <div class="space-y-1">
+                            <label class="block font-bold text-slate-700">Kelas <span class="text-slate-400 font-normal">(Opsional)</span></label>
+                            <input type="text" name="class_name" value="{{ old('class_name') }}" maxlength="50"
+                                placeholder="Contoh: 12.4A.15"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#940C10] focus:border-transparent">
+                        </div>
+
+                        <div class="space-y-1">
+                            <label class="block font-bold text-slate-700">Semester <span class="text-red-500">*</span></label>
+                            <input type="number" name="semester" value="{{ old('semester', 1) }}" required min="1" max="14"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#940C10] focus:border-transparent">
+                        </div>
+
+                        <div class="space-y-1">
+                            <label class="block font-bold text-slate-700">Asal Kampus <span class="text-red-500">*</span></label>
+                            <select name="asal_kampus" required
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 font-medium text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#940C10] focus:border-transparent">
+                                <option value="UBSI Karawang" {{ old('asal_kampus') === 'UBSI Karawang' ? 'selected' : '' }}>UBSI Karawang</option>
+                                <option value="UBSI Cikampek" {{ old('asal_kampus') === 'UBSI Cikampek' ? 'selected' : '' }}>UBSI Cikampek</option>
+                            </select>
+                        </div>
+
+                        <div class="space-y-1 sm:col-span-2">
+                            <label class="block font-bold text-slate-700">Email Kampus <span class="text-slate-400 font-normal">(Opsional, default: nim@bsi.ac.id)</span></label>
+                            <input type="email" name="email_kampus" value="{{ old('email_kampus') }}" maxlength="150"
+                                placeholder="Kosongkan untuk otomatis nim@bsi.ac.id"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#940C10] focus:border-transparent">
+                        </div>
+                    </div>
+
+                    <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/60 flex items-center justify-end gap-2.5">
+                        <button type="button" @click="isAddOpen = false" :disabled="isAdding"
+                            class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-bold transition-all cursor-pointer disabled:opacity-50">
+                            Batal
+                        </button>
+                        <button type="submit" :disabled="isAdding"
+                            class="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#940C10] hover:bg-[#7A0A0D] active:scale-95 text-white text-xs font-bold shadow-xs transition-all cursor-pointer disabled:opacity-60">
+                            <span x-text="isAdding ? 'Menyimpan...' : 'Simpan Mahasiswa'">Simpan Mahasiswa</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </template>
+
 </div>
 
 <script>
@@ -612,6 +712,8 @@ window.votersLiveManager = function votersLiveManager() {
         isDetailOpen: false,
         selectedVoter: null,
         isImportOpen: false,
+        isAddOpen: {{ $errors->hasAny(['nim', 'name', 'study_program', 'semester', 'asal_kampus', 'email_kampus']) ? 'true' : 'false' }},
+        isAdding: false,
         isUploading: false,
         selectedFileName: '',
         selectedFileSize: '',
