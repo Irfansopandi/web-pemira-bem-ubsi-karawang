@@ -68,15 +68,9 @@
 
                     <!-- Header Bersih & Formal dengan Logo -->
                     @php
-                        $logoPath = public_path('images/logo-bem-ubsi.png');
-                        $logoSrc = (isset($message) && file_exists($logoPath))
-                            ? $message->embed($logoPath)
-                            : asset('images/logo-bem-ubsi.png');
-
-                        $watermarkPath = public_path('images/logo-bem-ubsi-watermark.png');
-                        $watermarkSrc = (isset($message) && file_exists($watermarkPath))
-                            ? $message->embed($watermarkPath)
-                            : asset('images/logo-bem-ubsi-watermark.png');
+                        // Gunakan URL publik HTTPS agar kompatibel dengan Gmail/Outlook dan tidak membebani ukuran email.
+                        $logoSrc = asset('images/logo-bem-ubsi.png');
+                        $watermarkSrc = asset('images/logo-bem-ubsi-watermark.png');
                     @endphp
                     <tr>
                         <td class="email-header" style="padding: 24px 32px 20px 32px; border-bottom: 1px solid #e2e8f0;">
