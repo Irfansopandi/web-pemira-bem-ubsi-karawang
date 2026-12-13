@@ -44,7 +44,7 @@ class PeriodController extends Controller
         ], [
             'name.required' => 'Nama periode pemilihan wajib diisi.',
             'name.unique' => 'Nama periode pemilihan ini sudah ada.',
-            'academic_year.required' => 'Tahun periode / akademik wajib diisi (misal: 2027/2028).',
+            'academic_year.required' => 'Tahun periode / akademik wajib diisi (misal: 2027).',
         ]);
 
         $setAsActive = $request->boolean('set_as_active');

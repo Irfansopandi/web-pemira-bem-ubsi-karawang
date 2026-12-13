@@ -30,9 +30,9 @@ class DatabaseSeeder extends Seeder
 
         // 2. Periode Pemilihan Aktif (Multi-Period Archiving)
         $period = ElectionPeriod::updateOrCreate(
-            ['academic_year' => '2026/2027'],
+            ['academic_year' => '2027'],
             [
-                'name' => 'PEMIRA BEM Universitas BSI Karawang 2026/2027',
+                'name' => 'PEMIRA BEM Universitas BSI Karawang 2027',
                 'description' => 'Pelaksanaan Pemilihan Raya Mahasiswa Periode Berjalan Kampus Karawang',
                 'start_time' => now()->subDay(),
                 'end_time' => now()->addDays(7),
@@ -192,7 +192,7 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        // Pastikan periode 2026/2027 mulai bersih tanpa suara masuk (0 suara) sebelum dicoblos
+        // Pastikan periode 2027 mulai bersih tanpa suara masuk (0 suara) sebelum dicoblos
         \App\Models\Ballot::where('election_period_id', $period->id)->delete();
 
         // 5. Pengumuman Resmi KPUM

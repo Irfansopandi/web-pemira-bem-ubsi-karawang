@@ -136,13 +136,15 @@ class VoterVerificationController extends Controller
                 'nim' => ['required', 'string', 'regex:/^[0-9]+$/'],
                 'signature' => 'required|string',
                 'tps_location' => 'nullable|string|max:100',
-                'phone' => ['nullable', 'string', 'regex:/^[0-9]+$/', 'max:25'],
+                'phone' => ['required', 'string', 'regex:/^[0-9]+$/', 'min:8', 'max:25'],
                 'email' => ['required', 'email:filter', 'max:150'],
             ], [
                 'nim.required' => 'NIM mahasiswa wajib diisi.',
                 'nim.regex' => 'NIM hanya boleh berisi angka.',
                 'signature.required' => 'Tanda tangan digital wajib dibubuhkan di canvas.',
+                'phone.required' => 'Nomor WhatsApp wajib diisi.',
                 'phone.regex' => 'Nomor telepon/WhatsApp hanya boleh berisi angka.',
+                'phone.min' => 'Nomor WhatsApp minimal 8 digit.',
                 'email.required' => 'Alamat email wajib diisi.',
                 'email.email' => 'Format alamat email tidak valid (harus mengandung @ dan domain yang benar).',
             ]);

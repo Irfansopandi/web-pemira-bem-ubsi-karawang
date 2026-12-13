@@ -191,7 +191,7 @@
                     <!-- Top Pill Tag -->
                     <div>
                         <div class="inline-flex items-center px-4 py-1.5 rounded-full bg-red-50 border border-red-200/70 text-[#940c10] text-[11px] sm:text-xs font-bold uppercase tracking-wider">
-                            PEMIRA BEM UBSI KAMPUS KABUPATEN KARAWANG 2026/2027
+                            PEMIRA BEM UBSI KAMPUS KABUPATEN KARAWANG 2027
                         </div>
                     </div>
 
@@ -541,19 +541,20 @@
                                    class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-900 cursor-default shadow-2xs">
                         </div>
 
-                        <!-- Informasi Kontak Tambahan: No Telepon / WA (Hanya Angka) -->
+                        <!-- Informasi Kontak Tambahan: No Telepon / WA (Wajib Diisi, Hanya Angka) -->
                         <div class="space-y-1">
                             <label class="block text-xs font-bold text-slate-800">
-                                No. Telepon / WhatsApp <span class="text-slate-400 font-normal">(Opsional)</span>
+                                No. Telepon / WhatsApp <span class="text-red-500">*</span>
                             </label>
                             <input type="tel" 
                                    x-model="phone" 
+                                   required
                                    inputmode="numeric"
                                    pattern="[0-9]*"
                                    maxlength="16"
                                    @input="phone = $event.target.value.replace(/\D/g, '')"
                                    @keydown="if (!/[0-9]/.test($event.key) && !['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Enter'].includes($event.key) && !$event.ctrlKey && !$event.metaKey) $event.preventDefault()"
-                                   placeholder="Contoh: 08*********"
+                                   placeholder="Contoh: 081234567890"
                                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#940c10] shadow-2xs transition-all">
                         </div>
 
@@ -1000,6 +1001,11 @@
                         : this.statusMessage;
                     const type = this.status === 'idle' ? 'error' : this.status;
                     this.openStatusPopup(type, msg);
+                    return;
+                }
+                const cleanStudentPhone = (this.phone || '').replace(/\D/g, '');
+                if (!cleanStudentPhone || cleanStudentPhone.length < 8) {
+                    this.openStatusPopup('error', 'No. Telepon / WhatsApp wajib diisi (minimal 8 digit angka).');
                     return;
                 }
                 if (!this.validateEmail()) {
