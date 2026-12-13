@@ -246,9 +246,16 @@
                 <!-- Right Column: Official PEMIRA Banner Card -->
                 <div class="lg:col-span-5 flex justify-center lg:justify-end">
                     <div class="relative w-full max-w-md lg:max-w-[440px] rounded-[28px] overflow-hidden shadow-2xl shadow-slate-900/10 border border-slate-200/60 group">
-                        <img src="{{ asset('images/buku-tamu-banner-2x.png') }}" 
-                             alt="PEMIRA BEM UBSI Kampus Kabupaten Karawang" 
-                             class="w-full max-h-[58vh] object-cover block select-none group-hover:scale-[1.01] transition-transform duration-500">
+                        <picture>
+                            <source srcset="{{ asset('images/buku-tamu-banner-2x.webp') }}?v={{ file_exists(public_path('images/buku-tamu-banner-2x.webp')) ? filemtime(public_path('images/buku-tamu-banner-2x.webp')) : 1 }}" type="image/webp">
+                            <img src="{{ asset('images/buku-tamu-banner-2x.png') }}?v={{ file_exists(public_path('images/buku-tamu-banner-2x.png')) ? filemtime(public_path('images/buku-tamu-banner-2x.png')) : 1 }}"
+                                 alt="PEMIRA BEM UBSI Kampus Kabupaten Karawang"
+                                 width="880"
+                                 height="708"
+                                 decoding="async"
+                                 fetchpriority="high"
+                                 class="w-full max-h-[58vh] object-cover block select-none group-hover:scale-[1.01] transition-transform duration-500">
+                        </picture>
                     </div>
                 </div>
 
