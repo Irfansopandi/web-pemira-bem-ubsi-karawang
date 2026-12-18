@@ -73,7 +73,7 @@
             <div class="space-y-2.5">
                 <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-[#E5A900] text-xs font-extrabold uppercase tracking-widest">
                     <span class="w-2 h-2 rounded-full bg-[#E5A900] animate-pulse"></span>
-                    {{ $period ? 'PEMIRA BEM UBSI KARAWANG ' . $period->academic_year : 'PEMIRA BEM UBSI KARAWANG' }}
+                    PEMIRA BEM UBSI KARAWANG 2026
                 </span>
 
                 <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
@@ -135,7 +135,7 @@
                 <div>
                     <div class="flex items-center gap-2 flex-wrap">
                         <span class="text-xs font-extrabold uppercase tracking-wider text-[#E5A900]">
-                            Hasil Resmi PEMIRA {{ $period->academic_year ?? '2027' }}
+                            Hasil Resmi PEMIRA 2026
                         </span>
                         @if($period)
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider {{ $period->isVotingClosed() ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' : 'bg-amber-500/20 text-amber-300 border border-amber-400/30' }}">
