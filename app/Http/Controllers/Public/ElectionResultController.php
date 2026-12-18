@@ -20,7 +20,7 @@ class ElectionResultController extends Controller
         $period = $this->electionService->getActivePeriod() ?? $this->electionService->getLatestPeriod();
 
         $tally = $period
-            ? $this->electionService->getTally($period)->sortByDesc('vote_count')->values()
+            ? $this->electionService->getTally($period)->sortByDesc('total_votes')->values()
             : collect();
 
         $stats = $period
@@ -33,10 +33,10 @@ class ElectionResultController extends Controller
                 'turnout_percentage' => 0,
             ];
 
-        $totalVotes = (int) $tally->sum('vote_count');
-        $topVotes = $totalVotes > 0 ? (int) ($tally->first()['vote_count'] ?? 0) : 0;
+        $totalVotes = (int) $tally->sum('total_votes');
+        $topVotes = $totalVotes > 0 ? (int) ($tally->first()['total_votes'] ?? 0) : 0;
         $winnerIds = $topVotes > 0
-            ? $tally->filter(fn ($item) => (int) $item['vote_count'] === $topVotes)->pluck('id')->values()->all()
+            ? $tally->filter(fn ($item) => (int) $item['total_votes'] === $topVotes)->pluck('id')->values()->all()
             : [];
 
         return view('public.results', [

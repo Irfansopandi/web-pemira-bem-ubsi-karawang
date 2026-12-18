@@ -335,7 +335,7 @@
                     const eased = 1 - Math.pow(1 - t, 3);
 
                     this.candidates.forEach((c) => {
-                        this.animatedVotes[c.id] = Math.round((c.vote_count || 0) * eased);
+                        this.animatedVotes[c.id] = Math.round((c.total_votes || 0) * eased);
                         this.animatedPct[c.id] = (c.percentage || 0) * eased;
                     });
 
