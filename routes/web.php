@@ -11,11 +11,15 @@ use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\VoterController;
 use App\Http\Controllers\Admin\VoterVerificationController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Public\ElectionResultController;
 use App\Http\Controllers\Student\VotingController;
 use Illuminate\Support\Facades\Route;
 
 // Zero-Guest Policy: Akses root langsung dialihkan ke login bilik suara mahasiswa
 Route::redirect('/', '/login');
+
+// Halaman Khusus Pengumuman Hasil Pemilihan (Akses via Link Terpisah)
+Route::get('/hasil-pemilihan', [ElectionResultController::class, 'index'])->name('public.results');
 
 // Autentikasi Mahasiswa Pemilih (Bilik Suara Digital)
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
